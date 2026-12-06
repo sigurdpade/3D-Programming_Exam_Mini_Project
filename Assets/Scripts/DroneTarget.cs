@@ -1,8 +1,10 @@
 using UnityEngine;
 
+// Handles the hit and dissolve lifecycle of a single drone spawned by DroneTargetSpawner.
 [DisallowMultipleComponent]
 public sealed class DroneTarget : MonoBehaviour
 {
+    // Cache shader property IDs so the dissolve update can use them each frame.
     private static readonly int DissolveAmount = Shader.PropertyToID("_DissolveAmount");
     private static readonly int DissolveWidth = Shader.PropertyToID("_DissolveWidth");
     private static readonly int MainTexture = Shader.PropertyToID("_MainTex");
@@ -23,6 +25,7 @@ public sealed class DroneTarget : MonoBehaviour
         targetCollider = GetComponent<Collider>();
         dissolveMaterial = material;
         dissolveDuration = duration;
+        // An untouched drone needs no Update calls. Hit enables this component when the effect starts.
         enabled = false;
     }
 
@@ -37,9 +40,11 @@ public sealed class DroneTarget : MonoBehaviour
         if (!targetCollider.enabled)
             return;
 
+        // Remove the drone from raycasts immediately so it cannot award points twice during the dissolve.
         targetCollider.enabled = false;
         Material appearance = targetRenderer.sharedMaterial;
         targetRenderer.sharedMaterial = dissolveMaterial;
+        // Keep the drone's albedo and animation progress on this renderer, leaving the shared material available to other drones.
         dissolveProperties = new MaterialPropertyBlock();
         dissolveProperties.SetFloat(DissolveAmount, 0f);
         dissolveProperties.SetFloat(DissolveWidth, 0.045f);
@@ -51,6 +56,7 @@ public sealed class DroneTarget : MonoBehaviour
 
     private void Update()
     {
+        // Use game time so the dissolve slows down with air zoom.
         elapsed += Time.deltaTime;
         if (elapsed >= dissolveDuration)
         {

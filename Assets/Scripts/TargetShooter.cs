@@ -3,6 +3,7 @@ using Fragsurf.Movement;
 using UnityEngine;
 using VolumetricLines;
 
+// Resolves shots after ShoulderCamera moves, then draws the HUD for that camera.
 [DefaultExecutionOrder(10)]
 [DisallowMultipleComponent]
 [RequireComponent(typeof(Camera))]
@@ -42,6 +43,7 @@ public sealed class TargetShooter : MonoBehaviour
     private GUIStyle pointsPopupStyle;
     private GUIStyle hudStyle;
 
+    // Use the movement controller's velocity directly, so the score does not multiply speed by the air-zoom time scale.
     private float PlayerSpeed => player != null ? player.moveData.velocity.magnitude : 0f;
     private float ScoreMultiplier => hitStreak * (player != null ? player.TrickShotMultiplier : 1f);
 
@@ -49,8 +51,10 @@ public sealed class TargetShooter : MonoBehaviour
     {
         aimCamera = GetComponent<Camera>();
         player = GetComponentInParent<SurfCharacter>();
+        // Ignore the glass panels so targets below the platform can be hit through it.
         shotLayers = Physics.DefaultRaycastLayers & ~LayerMask.GetMask("Glass Floor");
 
+        // Reuse one violet laser renderer for every shot. LineWidth sets its thickness.
         if (laserPrefab != null)
         {
             laser = Instantiate(laserPrefab, Vector3.zero, Quaternion.identity);
@@ -68,6 +72,7 @@ public sealed class TargetShooter : MonoBehaviour
         if (Input.GetKeyDown(KeyCode.R))
             GameAudio.ToggleMute();
 
+        // Expire point popups in real time so their fade stays readable during slow motion.
         while (pointsPopups.Count > 0 && Time.unscaledTime - pointsPopups[0].StartedAt >= PointsPopupDuration)
             pointsPopups.RemoveAt(0);
 
@@ -77,11 +82,13 @@ public sealed class TargetShooter : MonoBehaviour
         if (Time.timeScale <= 0f || Time.time < nextShotTime || !Input.GetMouseButtonDown(0))
             return;
 
+        // Set the cooldown using speed at the moment of firing. Mathf.Lerp clamps the blend at the configured speed threshold.
         float speed = PlayerSpeed;
         lastShotCooldown = Mathf.Lerp(stationaryCooldown, Mathf.Min(stationaryCooldown, minimumCooldown),
             speed / speedForMinimumCooldown);
         nextShotTime = Time.time + lastShotCooldown;
 
+        // Aim from the crosshair, then resolve the actual shot and visual beam from the muzzle.
         Ray aimRay = aimCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
         Ray ray = GetShotRay(aimRay);
         bool hitSomething = Physics.Raycast(ray, out RaycastHit hit, Mathf.Infinity, shotLayers,
@@ -103,6 +110,7 @@ public sealed class TargetShooter : MonoBehaviour
 
     private void AwardHitPoints(float speed)
     {
+        // Count this hit in the streak before awarding speed × streak × trick multiplier × 100.
         hitStreak = Mathf.Min(hitStreak + 1, MaxHitStreak);
         int earnedPoints = Mathf.RoundToInt(speed * ScoreMultiplier * PointsPerSpeedUnit);
         score += earnedPoints;
@@ -115,6 +123,7 @@ public sealed class TargetShooter : MonoBehaviour
             return;
 
         laser.transform.position = start;
+        // The line takes local endpoints, so its end is the offset from the world-space muzzle position.
         laser.SetStartAndEndPoints(Vector3.zero, end - start);
         laserRenderer.enabled = true;
         hideLaserAt = Time.time + laserDuration;
@@ -131,6 +140,7 @@ public sealed class TargetShooter : MonoBehaviour
         if (muzzle == null)
             return aimRay;
 
+        // Converge on the crosshair's hit point when it is forward of the muzzle. Otherwise fire parallel to the camera ray.
         if (Physics.Raycast(aimRay, out RaycastHit aimHit, Mathf.Infinity, shotLayers, QueryTriggerInteraction.Ignore))
         {
             Vector3 direction = aimHit.point - muzzle.position;
@@ -146,6 +156,7 @@ public sealed class TargetShooter : MonoBehaviour
         if (!aimCamera.isActiveAndEnabled || Event.current.type != EventType.Repaint)
             return;
 
+        // Use the active camera viewport for HUD placement. GUI coordinates put the origin at the top left.
         Rect viewport = aimCamera.pixelRect;
         float scale = Mathf.Clamp(viewport.height / 900f, 0.7f, 1.5f);
         DrawCornerStats(viewport, scale);
@@ -210,6 +221,7 @@ public sealed class TargetShooter : MonoBehaviour
         if (player == null || pointsPopups.Count == 0)
             return;
 
+        // Project a point to the player's right and stack recent scores as they rise and fade.
         Vector3 anchor = player.transform.position + Vector3.up * 0.42f + aimCamera.transform.right * 0.64f;
         Vector3 screenPoint = aimCamera.WorldToScreenPoint(anchor);
         if (screenPoint.z <= aimCamera.nearClipPlane || !viewport.Contains((Vector2)screenPoint))
@@ -244,6 +256,7 @@ public sealed class TargetShooter : MonoBehaviour
 
     private void DrawCooldown(Vector2 center, float scale)
     {
+        // Show the fraction of the current cooldown that has elapsed. A full bar means the next shot is ready.
         float fill = lastShotCooldown > 0f
             ? Mathf.Clamp01(1f - (nextShotTime - Time.time) / lastShotCooldown)
             : 1f;
@@ -261,6 +274,7 @@ public sealed class TargetShooter : MonoBehaviour
         if (player == null)
             return;
 
+        // Anchor the stamina segments to the player's left and fill one per available point.
         Vector3 anchor = player.transform.position + Vector3.up * 0.2f - aimCamera.transform.right * 0.48f;
         Vector3 screenPoint = aimCamera.WorldToScreenPoint(anchor);
         if (screenPoint.z <= aimCamera.nearClipPlane || !viewport.Contains((Vector2)screenPoint))

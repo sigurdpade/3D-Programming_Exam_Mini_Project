@@ -1,5 +1,6 @@
 using UnityEngine;
 
+// Builds a lightweight top-down platform preview for the menu camera.
 [RequireComponent(typeof(Camera))]
 public sealed class PlatformPreview : MonoBehaviour
 {
@@ -15,6 +16,7 @@ public sealed class PlatformPreview : MonoBehaviour
     {
         previewCamera = GetComponent<Camera>();
         var platform = new GameObject("Platform Preview");
+        // Reuse a single mesh for the glass faces and grid lines instead of creating physics tiles in the menu.
         platformMesh = new Mesh { name = "Platform Preview" };
         platformMesh.MarkDynamic();
         platform.AddComponent<MeshFilter>().sharedMesh = platformMesh;
@@ -28,22 +30,26 @@ public sealed class PlatformPreview : MonoBehaviour
 
     public void Show(Vector2Int size, int maxTiles, Rect area)
     {
+        // Rebuild geometry only when the chosen tile count changes.
         if (size != displayedSize)
         {
             displayedSize = size;
             BuildMesh(size);
         }
 
+        // Frame the maximum grid size so smaller grids visibly grow as the sliders move.
         float shortSide = Mathf.Max(1f, Mathf.Min(area.width, area.height));
         float worldUnitsPerPixel = maxTiles * tileSize / (shortSide * 0.88f);
         float distance = Screen.height * worldUnitsPerPixel
             / (2f * Mathf.Tan(previewCamera.fieldOfView * 0.5f * Mathf.Deg2Rad));
+        // Pan the camera to place the platform in the space reserved by the menu layout.
         Vector2 offset = area.center - new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
         transform.position = new Vector3(-offset.x * worldUnitsPerPixel, distance, offset.y * worldUnitsPerPixel);
     }
 
     private void BuildMesh(Vector2Int size)
     {
+        // Reserve four vertices and two triangles per glass panel, plus two vertices per grid line.
         int tileCount = size.x * size.y;
         int lineCount = size.x + size.y + 2;
         var vertices = new Vector3[tileCount * 4 + lineCount * 2];
@@ -79,6 +85,7 @@ public sealed class PlatformPreview : MonoBehaviour
             }
         }
 
+        // Make full-length grid lines in both directions, raised slightly above the glass faces.
         for (int i = 0; i < lineCount; i++)
         {
             int index = tileCount * 4 + i * 2;
@@ -105,12 +112,14 @@ public sealed class PlatformPreview : MonoBehaviour
         platformMesh.SetTriangles(triangles, 0);
         platformMesh.RecalculateNormals();
         platformMesh.RecalculateTangents();
+        // The grid lines use the renderer's second material slot.
         platformMesh.subMeshCount = 2;
         platformMesh.SetIndices(grid, MeshTopology.Lines, 1);
     }
 
     private void OnDestroy()
     {
+        // Release the runtime-created mesh when leaving the menu.
         Destroy(platformMesh);
     }
 }

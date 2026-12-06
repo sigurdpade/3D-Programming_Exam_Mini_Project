@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
+// Draws the start menu and passes the chosen floor dimensions and auto-bhop setting to the gameplay scene.
 public sealed class StartMenu : MonoBehaviour
 {
     public const string SceneName = "StartMenu";
@@ -19,6 +20,7 @@ public sealed class StartMenu : MonoBehaviour
     private GUIStyle playButton;
     private PlatformPreview platformPreview;
 
+    // Reset the run settings when entering Play Mode, including when Unity skips domain reload.
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetSettings()
     {
@@ -36,6 +38,7 @@ public sealed class StartMenu : MonoBehaviour
 
     private void LateUpdate()
     {
+        // Feed the current slider values to the top-down camera preview each frame.
         GetLayout(out _, out Rect previewArea, out _);
         platformPreview.Show(FloorSize, MaximumTiles, previewArea);
     }
@@ -44,6 +47,7 @@ public sealed class StartMenu : MonoBehaviour
     {
         InitializeStyles();
         GetLayout(out Rect menu, out _, out float scale);
+        // Draw the floating controls in menu-local coordinates, scaled to the current screen layout.
         GUI.matrix = Matrix4x4.TRS(
             new Vector3(menu.x, menu.y),
             Quaternion.identity, new Vector3(scale, scale, 1f));
@@ -73,6 +77,7 @@ public sealed class StartMenu : MonoBehaviour
         GUI.DrawTexture(new Rect(0f, playBounds.yMax, 60f, 2f), Texture2D.whiteTexture,
             ScaleMode.StretchToFill, true, 0f, new Color(0.83f, 0.74f, 1f), 0f, 1f);
         GUI.matrix = Matrix4x4.identity;
+        // Mark the settings ready before gameplay loads. FallingTileFloor reads them in Awake.
         if (play)
         {
             PlayerPrefs.Save();
@@ -84,6 +89,7 @@ public sealed class StartMenu : MonoBehaviour
     private static void GetLayout(out Rect menu, out Rect preview, out float scale)
     {
         const float margin = 28f;
+        // Stack the preview below the controls on narrow screens and place it to the right on wide screens.
         bool stacked = Screen.width < Screen.height * 1.15f;
         if (stacked)
         {
@@ -117,6 +123,7 @@ public sealed class StartMenu : MonoBehaviour
 
     private static void DrawLabelShadow(Rect bounds, string text, GUIStyle style)
     {
+        // Draw a small text shadow for legibility against the sky, then restore the GUI tint.
         Color previousColor = GUI.color;
         GUI.color = new Color(0.04f, 0.025f, 0.05f, 0.92f);
         bounds.position += new Vector2(1f, 2f);

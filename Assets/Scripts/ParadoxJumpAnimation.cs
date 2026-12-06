@@ -1,7 +1,8 @@
 ﻿using System;
 using Fragsurf.Movement;
 using UnityEngine;
-
+// THIS WAS AN ATTEMPT TO MAKE A JUMP ANIMATION PURELY WITH AI SINCE I DO NOT ANIMATE. THE RESULTS ARE A BIT OF MESS.
+// Poses the Paradox rig procedurally using movement state and action timestamps from SurfCharacter.
 [DisallowMultipleComponent]
 [RequireComponent(typeof(SurfCharacter))]
 public sealed class ParadoxJumpAnimation : MonoBehaviour
@@ -32,6 +33,7 @@ public sealed class ParadoxJumpAnimation : MonoBehaviour
             return;
         }
 
+        // Capture the model's rest transform and bind the named joints in the imported rig.
         restPosition = model.localPosition;
         restRotation = model.localRotation;
         Transform[] rig = model.GetComponentsInChildren<Transform>(true);
@@ -54,6 +56,7 @@ public sealed class ParadoxJumpAnimation : MonoBehaviour
         return new Bone(joint, transform.right, transform.forward);
     }
 
+    // Blend the visual pose after movement has updated for the frame.
     private void LateUpdate()
     {
         bool jumping = player.IsJumpInProgress;
@@ -65,10 +68,12 @@ public sealed class ParadoxJumpAnimation : MonoBehaviour
         landingTime = Mathf.Min(LandingDuration, landingTime + dt);
         Vector3 velocity = player.moveData.velocity;
         float speed = new Vector2(velocity.x, velocity.z).magnitude;
+        // Fade the walk cycle in with horizontal speed and out while airborne.
         float gaitTarget = player.IsAirborne ? 0f : Mathf.InverseLerp(0.1f, 4f, speed);
         walkWeight = Mathf.MoveTowards(walkWeight, gaitTarget, dt * 8f);
         jumpWeight = Mathf.MoveTowards(jumpWeight, jumping ? 1f : 0f, dt * 12f);
 
+        // Advance the stride with speed and reset its phase after the walk fades out.
         if (gaitTarget > 0f)
             stridePhase = Mathf.Repeat(stridePhase + speed * dt * 2.4f, Mathf.PI * 2f);
         else if (walkWeight <= 0f)
@@ -81,6 +86,7 @@ public sealed class ParadoxJumpAnimation : MonoBehaviour
         float landing = jumping ? 0f : 1f - Mathf.SmoothStep(0f, 1f, landingTime / LandingDuration);
         float descent = Mathf.Clamp01(-velocity.y / Mathf.Max(player.moveConfig.jumpForce, 0.01f));
         float takeoff = Mathf.SmoothStep(0f, 1f, (Time.time - player.LastGroundJumpTime) / 0.12f);
+        // Air dash and air jump briefly blend over the normal jump pose. Compare timestamps to ignore actions from a previous jump.
         float dashTarget = jumping && player.LastAirDashTime >= player.LastGroundJumpTime
             ? Pulse(player.LastAirDashTime, 0.30f) : 0f;
         float airJumpTarget = jumping && player.LastAirJumpTime >= player.LastGroundJumpTime
@@ -90,12 +96,14 @@ public sealed class ParadoxJumpAnimation : MonoBehaviour
         float dash = dashWeight;
         float airJump = airJumpWeight;
         float tuck = jumpWeight * takeoff * Mathf.Lerp(1f, 0.4f, descent) * (1f - Mathf.Max(dash, airJump));
+        // Convert dash direction into player-local axes so the body leans with forward and sideways movement.
         Vector3 dashDirection = transform.InverseTransformDirection(player.AirDashDirection);
         float bodyPitch = 5f * walkWeight + 11f * tuck + 15f * landing
             + 22f * dashDirection.z * dash + 14f * airJump;
         float yaw = -10f * Mathf.Max(walkWeight, jumpWeight);
         float bob = 0.04f * Mathf.Abs(swing) * walkWeight;
 
+        // Apply body bob and yaw to the model, then pose each joint relative to its own rest rotation.
         model.localPosition = restPosition + Vector3.up * (bob - 0.07f * tuck - 0.10f * landing - 0.10f * airJump);
         model.localRotation = Quaternion.AngleAxis(yaw, Vector3.up) * restRotation;
         spine.Apply(bodyPitch, -17f * dashDirection.x * dash);
@@ -118,6 +126,7 @@ public sealed class ParadoxJumpAnimation : MonoBehaviour
         if (elapsed >= duration)
             return 0f;
 
+        // Ease into the action pose quickly, then fade it out over the rest of the action window.
         return Mathf.SmoothStep(0f, 1f, elapsed / 0.05f)
             * Mathf.SmoothStep(0f, 1f, (duration - elapsed) / (duration - 0.05f));
     }
@@ -127,6 +136,7 @@ public sealed class ParadoxJumpAnimation : MonoBehaviour
         if (model == null || player == null)
             return;
 
+        // Restore the model and joints so disabling the component does not leave a frozen pose.
         model.SetLocalPositionAndRotation(restPosition, restRotation);
         spine.Apply(0f);
         leftThigh.Apply(0f);
@@ -152,6 +162,7 @@ public sealed class ParadoxJumpAnimation : MonoBehaviour
         {
             this.joint = joint;
             restRotation = joint != null ? joint.localRotation : Quaternion.identity;
+            // Convert player-facing axes into the joint's rest space because imported bones can have different local orientations.
             this.pitchAxis = joint != null ? joint.InverseTransformDirection(pitchAxis) : Vector3.right;
             this.rollAxis = joint != null ? joint.InverseTransformDirection(rollAxis) : Vector3.forward;
         }

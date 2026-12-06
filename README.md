@@ -13,6 +13,9 @@ Game features:
 - Points are calculated based on speed, consecutive hits and "tricks" (zoom, airdash, airjump)
 - UI for score, speed, stamina points (for airdash and airjump), gun cooldown
 
+# Video
+https://www.youtube.com/watch?v=qFL4ucW-YNg
+
 # Running the game
 1. Download Unity => 6000.3.9f1
 2. Clone or download the project

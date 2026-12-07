@@ -2,7 +2,7 @@
 This game is based on the character "Paradox" from Valve's new in-the-works MOBA Hero Shooter, Deadlock. Paradox uses a charge up laser gun to snipe foes from range, but since Deadlock is a fast paced game with lots of verticality many aim trainers fall short due to being focused on horizontal aiming. "A Shot In The Dark" places Paradox in an aim trainer in open space with targets above and below, rewarding trick shots at high speeds with more points.
 
 The main game elements are:
-- Player - Paradox, moved with WASD, jump = Space, airdash = LeftControl, airjump = Space, shoot = LeftMouseButton, zoom = RightMouseButton
+- Player - Paradox, moved with WASD, jump = Space, airdash = LeftControl, airjump = Space, shoot = LeftMouseButton, zoom = RightMouseButton, mute = R
 - Gun - Paradox's laser gun that dissolves the drones and can zoom to partially freeze time
 - Camera - sits above Paradox's right shoulder and follows her aim
 - Drones - the games shooting targets

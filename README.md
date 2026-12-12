@@ -30,12 +30,12 @@ https://www.youtube.com/watch?v=qFL4ucW-YNg
 - TargetShooter - Handles the gun and shooting
 
 # Credits
-- [Unity Source Movement](https://github.com/Olezen/UnitySourceMovement)
-- https://open3dlab.com/project/86345c54-b106-47e4-9707-2f9d57fb88d6/
-- https://assetstore.unity.com/packages/3d/characters/robots/sci-fi-drones-90326
-- https://assetstore.unity.com/packages/audio/music/epic-soundtracks-for-every-genre-free-342720
-- https://assetstore.unity.com/packages/audio/sound-fx/weapons/free-laser-weapons-214929
-- https://assetstore.unity.com/packages/vfx/shaders/simple-dissolve-shader-123865
-- https://assetstore.unity.com/packages/vfx/shaders/fullscreen-camera-effects/galaxy-skybox-free-334990
-- https://assetstore.unity.com/packages/tools/particles-effects/volumetric-lines-29160
-- https://assetstore.unity.com/packages/3d/props/guns/sci-fi-guns-plug-and-play-314300
+- [Unity Source Movement — Source-style player movement for Unity](https://github.com/Olezen/UnitySourceMovement)
+- [Open3DLab — 3D asset project](https://open3dlab.com/project/86345c54-b106-47e4-9707-2f9d57fb88d6/)
+- [Sci-Fi Drones — 3D drone models](https://assetstore.unity.com/packages/3d/characters/robots/sci-fi-drones-90326)
+- [Epic Soundtracks for Every Genre — Free music pack](https://assetstore.unity.com/packages/audio/music/epic-soundtracks-for-every-genre-free-342720)
+- [Free Laser Weapons — Laser weapon sound effects](https://assetstore.unity.com/packages/audio/sound-fx/weapons/free-laser-weapons-214929)
+- [Simple Dissolve Shader — Dissolve visual effect](https://assetstore.unity.com/packages/vfx/shaders/simple-dissolve-shader-123865)
+- [Galaxy Skybox Free — Galaxy background for Unity scenes](https://assetstore.unity.com/packages/vfx/shaders/fullscreen-camera-effects/galaxy-skybox-free-334990)
+- [Volumetric Lines — Line and beam rendering effects](https://assetstore.unity.com/packages/tools/particles-effects/volumetric-lines-29160)
+- [Sci-Fi Guns: Plug and Play — 3D weapon props](https://assetstore.unity.com/packages/3d/props/guns/sci-fi-guns-plug-and-play-314300)
